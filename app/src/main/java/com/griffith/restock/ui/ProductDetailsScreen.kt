@@ -13,7 +13,20 @@ import com.griffith.restock.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ProductDetailsScreen(product: SampleProduct?, padding: PaddingValues) {
+fun ProductDetailsScreen(
+    product: SampleProduct?, padding: PaddingValues,
+    busy: Boolean = false, error: String? = null,
+    onSave: (SampleProduct) -> Unit = {},
+    onDelete: (Long) -> Unit = {}
+) {
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete && product != null) {
+        AlertDialog(onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete product?") },
+            text = { Text("Remove " + product.name + " from your inventory?") },
+            confirmButton = { TextButton(enabled = !busy, onClick = { confirmDelete = false; onDelete(product.id) }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } })
+    }
     var name by rememberSaveable { mutableStateOf(product?.name.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(product?.category ?: ProductCategory.PANTRY) }
     var status by rememberSaveable { mutableStateOf(product?.status ?: StockStatus.IN_STOCK) }
@@ -61,13 +74,12 @@ fun ProductDetailsScreen(product: SampleProduct?, padding: PaddingValues) {
                 }
             }
         }
-        Text(
-            stringResource(R.string.form_preview),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(stringResource(R.string.save_product))
+        if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
+        Button(onClick = { onSave(SampleProduct(product?.id ?: 0L, name.trim(), category, status)) }, enabled = name.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(if (busy) "Saving…" else stringResource(R.string.save_product))
+        }
+        if (product != null) {
+            TextButton(enabled = !busy, onClick = { confirmDelete = true }) { Text("Delete product") }
         }
     }
 }

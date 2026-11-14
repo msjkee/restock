@@ -16,7 +16,7 @@ enum class ProductCategory(@param:StringRes val label: Int) {
 }
 
 data class SampleProduct(
-    val id: Int,
+    val id: Long,
     val name: String,
     val category: ProductCategory,
     val status: StockStatus

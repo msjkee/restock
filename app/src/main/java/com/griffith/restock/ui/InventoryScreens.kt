@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.griffith.restock.R
 
 @Composable
-fun HomeScreen(padding: PaddingValues, onProductClick: (SampleProduct) -> Unit) {
+fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = sampleProducts, onProductClick: (SampleProduct) -> Unit) {
     var selectedCategory by rememberSaveable { mutableStateOf<ProductCategory?>(null) }
     val visibleCategories = if (selectedCategory == null) {
         ProductCategory.entries.toList()
@@ -31,11 +31,12 @@ fun HomeScreen(padding: PaddingValues, onProductClick: (SampleProduct) -> Unit) 
             ScreenHeading(stringResource(R.string.home_title), stringResource(R.string.home_subtitle))
         }
         item { Spacer(Modifier.height(8.dp)) }
-        item { InventorySummary() }
+        item { InventorySummary(products) }
+        if (products.isEmpty()) item { Text("No products yet. Tap Add product to get started.") }
         item {
             Column(Modifier.padding(top = 16.dp, bottom = 4.dp)) {
                 Text(stringResource(R.string.inventory_title), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.sample_data), style = MaterialTheme.typography.bodySmall,
+                Text("Saved on this device", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -58,7 +59,7 @@ fun HomeScreen(padding: PaddingValues, onProductClick: (SampleProduct) -> Unit) 
             }
         }
         for (category in visibleCategories) {
-            val categoryProducts = sampleProducts.filter { it.category == category }
+            val categoryProducts = products.filter { it.category == category }
             item(key = category.name) {
                 Text(
                     stringResource(category.label),
@@ -75,7 +76,7 @@ fun HomeScreen(padding: PaddingValues, onProductClick: (SampleProduct) -> Unit) 
 }
 
 @Composable
-private fun InventorySummary() {
+private fun InventorySummary(products: List<SampleProduct>) {
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.primary,
@@ -87,7 +88,7 @@ private fun InventorySummary() {
                 StockStatus.entries.forEach { status ->
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            sampleProducts.count { it.status == status }.toString(),
+                            products.count { it.status == status }.toString(),
                             style = MaterialTheme.typography.headlineLarge
                         )
                         Text(stringResource(status.label), style = MaterialTheme.typography.labelMedium)
@@ -99,8 +100,8 @@ private fun InventorySummary() {
 }
 
 @Composable
-fun ShoppingScreen(padding: PaddingValues, onProductClick: (SampleProduct) -> Unit) {
-    val shoppingProducts = sampleProducts.filter { it.status != StockStatus.IN_STOCK }
+fun ShoppingScreen(padding: PaddingValues, products: List<SampleProduct> = sampleProducts, onProductClick: (SampleProduct) -> Unit) {
+    val shoppingProducts = products.filter { it.status != StockStatus.IN_STOCK }
     LazyColumn(
         modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
         contentPadding = pagePadding(padding),

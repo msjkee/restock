@@ -26,11 +26,17 @@ private enum class Screen(val title: Int, val icon: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RestockApp() {
+fun RestockApp(
+    products: List<SampleProduct> = sampleProducts,
+    busy: Boolean = false,
+    error: String? = null,
+    onSave: (SampleProduct, () -> Unit) -> Unit = { _, _ -> },
+    onDelete: (Long, () -> Unit) -> Unit = { _, _ -> }
+) {
     var currentScreen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var showProductForm by rememberSaveable { mutableStateOf(false) }
     // A null ID means the form is for a new product.
-    var selectedProductId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selectedProductId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // Keep each tab's scroll position and filter when switching tabs.
     val screenState = rememberSaveableStateHolder()
@@ -103,18 +109,20 @@ fun RestockApp() {
             // Keep the content readable on wider screens.
             Box(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
                 if (showProductForm) {
-                    val selectedProduct = sampleProducts.find { it.id == selectedProductId }
+                    val selectedProduct = products.find { it.id == selectedProductId }
                     key(selectedProductId) {
-                        ProductDetailsScreen(product = selectedProduct, padding = padding)
+                        ProductDetailsScreen(product = selectedProduct, padding = padding, busy = busy, error = error,
+                            onSave = { onSave(it) { showProductForm = false } },
+                            onDelete = { onDelete(it) { showProductForm = false } })
                     }
                 } else {
                     screenState.SaveableStateProvider(currentScreen.name) {
                         when (currentScreen) {
-                            Screen.HOME -> HomeScreen(padding) { product ->
+                            Screen.HOME -> HomeScreen(padding, products) { product ->
                                 selectedProductId = product.id
                                 showProductForm = true
                             }
-                            Screen.SHOPPING -> ShoppingScreen(padding) { product ->
+                            Screen.SHOPPING -> ShoppingScreen(padding, products) { product ->
                                 selectedProductId = product.id
                                 showProductForm = true
                             }
