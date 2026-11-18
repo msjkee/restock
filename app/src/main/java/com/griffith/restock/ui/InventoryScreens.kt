@@ -100,7 +100,17 @@ private fun InventorySummary(products: List<SampleProduct>) {
 }
 
 @Composable
-fun ShoppingScreen(padding: PaddingValues, products: List<SampleProduct> = sampleProducts, onProductClick: (SampleProduct) -> Unit) {
+fun ShoppingScreen(
+    padding: PaddingValues, products: List<SampleProduct> = sampleProducts,
+    manualItems: List<com.griffith.restock.data.ShoppingItem> = emptyList(),
+    busy: Boolean = false,
+    error: String? = null,
+    onRestock: (Long) -> Unit = {},
+    onAddItem: (String, () -> Unit) -> Unit = { _, _ -> },
+    onRemoveItem: (Long) -> Unit = {},
+    onProductClick: (SampleProduct) -> Unit
+) {
+    var newItem by rememberSaveable { mutableStateOf("") }
     val shoppingProducts = products.filter { it.status != StockStatus.IN_STOCK }
     LazyColumn(
         modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
@@ -127,15 +137,30 @@ fun ShoppingScreen(padding: PaddingValues, products: List<SampleProduct> = sampl
             }
         }
         item {
-            Text(stringResource(R.string.shopping_count, shoppingProducts.size),
+            Text(stringResource(R.string.shopping_count, shoppingProducts.size + manualItems.size),
                 style = MaterialTheme.typography.titleMedium)
         }
         items(shoppingProducts, key = { it.id }) { product ->
-            ProductCard(product) { onProductClick(product) }
+            Column {
+                ProductCard(product) { onProductClick(product) }
+                TextButton(enabled = !busy, onClick = { onRestock(product.id) }) { Text("Mark as restocked") }
+            }
+        }
+        item {
+            OutlinedTextField(value = newItem, onValueChange = { newItem = it },
+                label = { Text("Add to shopping list") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Button(enabled = newItem.isNotBlank() && !busy, onClick = { onAddItem(newItem) { newItem = "" } }) { Text("Add item") }
+        }
+        if (error != null) item { Text(error, color = MaterialTheme.colorScheme.error) }
+        items(manualItems, key = { "manual-" + it.id }) { item ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(item.name, modifier = Modifier.weight(1f))
+                TextButton(enabled = !busy, onClick = { onRemoveItem(item.id) }) { Text("Bought") }
+            }
         }
         item {
             Text(
-                stringResource(R.string.shopping_preview),
+                if (shoppingProducts.isEmpty() && manualItems.isEmpty()) "Your shopping list is empty." else "Mark items as bought after shopping.",
                 modifier = Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

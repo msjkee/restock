@@ -28,6 +28,10 @@ private enum class Screen(val title: Int, val icon: Int) {
 @Composable
 fun RestockApp(
     products: List<SampleProduct> = sampleProducts,
+    manualItems: List<com.griffith.restock.data.ShoppingItem> = emptyList(),
+    onRestock: (Long) -> Unit = {},
+    onAddItem: (String, () -> Unit) -> Unit = { _, _ -> },
+    onRemoveItem: (Long) -> Unit = {},
     busy: Boolean = false,
     error: String? = null,
     onSave: (SampleProduct, () -> Unit) -> Unit = { _, _ -> },
@@ -122,7 +126,7 @@ fun RestockApp(
                                 selectedProductId = product.id
                                 showProductForm = true
                             }
-                            Screen.SHOPPING -> ShoppingScreen(padding, products) { product ->
+                            Screen.SHOPPING -> ShoppingScreen(padding, products, manualItems, busy, error, onRestock, onAddItem, onRemoveItem) { product ->
                                 selectedProductId = product.id
                                 showProductForm = true
                             }

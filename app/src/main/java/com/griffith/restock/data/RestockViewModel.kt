@@ -32,9 +32,9 @@ class RestockViewModel(application: Application) : AndroidViewModel(application)
 
     fun restock(id: Long) = runAction { dao.setStatus(id, "IN_STOCK") }
 
-    fun addShoppingItem(name: String) {
+    fun addShoppingItem(name: String, onAdded: () -> Unit) {
         if (name.isBlank()) return
-        runAction { dao.addShoppingItem(ShoppingItem(name = name.trim())) }
+        runAction { dao.addShoppingItem(ShoppingItem(name = name.trim())); onAdded() }
     }
 
     fun removeShoppingItem(id: Long) = runAction { dao.removeShoppingItem(id) }
@@ -42,6 +42,7 @@ class RestockViewModel(application: Application) : AndroidViewModel(application)
     private fun runAction(action: suspend () -> Unit) {
         if (busy.value) return
         busy.value = true
+        error.value = null
         viewModelScope.launch {
             try {
                 action()
