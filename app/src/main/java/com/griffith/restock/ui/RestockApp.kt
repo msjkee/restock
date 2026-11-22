@@ -27,6 +27,8 @@ private enum class Screen(val title: Int, val icon: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RestockApp(
+    onOpenProduct: ((Long?) -> Unit)? = null,
+    onShare: () -> Unit = {},
     products: List<SampleProduct> = sampleProducts,
     manualItems: List<com.griffith.restock.data.ShoppingItem> = emptyList(),
     onRestock: (Long) -> Unit = {},
@@ -74,6 +76,11 @@ fun RestockApp(
                         }
                     }
                 },
+                actions = {
+                    if (!showProductForm && currentScreen == Screen.SHOPPING) {
+                        TextButton(enabled = manualItems.isNotEmpty() || products.any { it.status != StockStatus.IN_STOCK }, onClick = onShare) { Text("Share") }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
@@ -97,8 +104,10 @@ fun RestockApp(
             if (!showProductForm && currentScreen == Screen.HOME) {
                 ExtendedFloatingActionButton(
                     onClick = {
-                        selectedProductId = null
-                        showProductForm = true
+                        if (onOpenProduct != null) onOpenProduct(null) else {
+                            selectedProductId = null
+                            showProductForm = true
+                        }
                     },
                     modifier = Modifier.semantics { contentDescription = addProductLabel },
                     icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
@@ -123,12 +132,16 @@ fun RestockApp(
                     screenState.SaveableStateProvider(currentScreen.name) {
                         when (currentScreen) {
                             Screen.HOME -> HomeScreen(padding, products) { product ->
-                                selectedProductId = product.id
-                                showProductForm = true
+                                if (onOpenProduct != null) onOpenProduct(product.id) else {
+                                    selectedProductId = product.id
+                                    showProductForm = true
+                                }
                             }
                             Screen.SHOPPING -> ShoppingScreen(padding, products, manualItems, busy, error, onRestock, onAddItem, onRemoveItem) { product ->
-                                selectedProductId = product.id
-                                showProductForm = true
+                                if (onOpenProduct != null) onOpenProduct(product.id) else {
+                                    selectedProductId = product.id
+                                    showProductForm = true
+                                }
                             }
                             Screen.SETTINGS -> SettingsScreen(padding)
                         }
