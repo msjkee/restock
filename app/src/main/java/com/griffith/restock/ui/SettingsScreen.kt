@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.griffith.restock.R
 
 @Composable
-fun SettingsScreen(padding: PaddingValues) {
+fun SettingsScreen(padding: PaddingValues, shakeEnabled: Boolean = false, hasAccelerometer: Boolean = true, onShakeEnabled: (Boolean) -> Unit = {}) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
         contentPadding = pagePadding(padding),
@@ -23,11 +23,15 @@ fun SettingsScreen(padding: PaddingValues) {
             ScreenHeading(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
         }
         item {
-            PlannedSetting(
-                section = stringResource(R.string.shortcuts),
-                title = stringResource(R.string.shake_title),
-                description = stringResource(R.string.shake_description)
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Shake to open shopping list", Modifier.weight(1f))
+                    Switch(checked = shakeEnabled && hasAccelerometer, enabled = hasAccelerometer,
+                        onCheckedChange = onShakeEnabled)
+                }
+                Text(if (hasAccelerometer) "Works while this screen or the Home or Shopping tab is open. You can turn it off at any time."
+                    else "This device does not have an accelerometer. Use the Shopping tab instead.")
+            }
         }
         item {
             PlannedSetting(
@@ -52,7 +56,7 @@ fun SettingsScreen(padding: PaddingValues) {
             }
         }
         item {
-            Text(stringResource(R.string.prototype_note), style = MaterialTheme.typography.bodySmall,
+            Text("Products and shopping items are saved on this device. Expiry reminders are planned for a later version.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -2,6 +2,13 @@ package com.griffith.restock
 
 import android.os.Bundle
 import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,9 +20,45 @@ import com.griffith.restock.data.RestockViewModel
 import com.griffith.restock.ui.*
 import com.griffith.restock.ui.theme.RestockTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), SensorEventListener {
+    private lateinit var sensors: SensorManager
+    private var accelerometer: Sensor? = null
+    private var detector = ShakeDetector()
+    private var shakeEnabled by mutableStateOf(false)
+    private var shakeCount by mutableIntStateOf(0)
+    private var resumed = false
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        updateSensor()
+    }
+
+    override fun onPause() {
+        resumed = false
+        sensors.unregisterListener(this)
+        super.onPause()
+    }
+
+    private fun updateSensor() {
+        sensors.unregisterListener(this)
+        detector = ShakeDetector()
+        if (resumed && shakeEnabled) accelerometer?.let {
+            sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (detector.update(event.values[0], event.values[1], event.values[2], event.timestamp / 1_000_000)) shakeCount++
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sensors = getSystemService(SENSOR_SERVICE) as SensorManager
+        accelerometer = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        shakeEnabled = getPreferences(MODE_PRIVATE).getBoolean("shake", false)
         enableEdgeToEdge()
         setContent {
             val model: RestockViewModel = viewModel()
@@ -25,6 +68,13 @@ class MainActivity : ComponentActivity() {
             val error by model.error.collectAsStateWithLifecycle()
             RestockTheme {
                 RestockApp(
+                    shakeCount = shakeCount, shakeEnabled = shakeEnabled,
+                    hasAccelerometer = accelerometer != null,
+                    onShakeEnabled = {
+                        shakeEnabled = it
+                        getPreferences(MODE_PRIVATE).edit().putBoolean("shake", it).apply()
+                        updateSensor()
+                    },
                     onOpenProduct = { id -> startActivity(Intent(this, ProductDetailsActivity::class.java).apply {
                         if (id != null) putExtra("product_id", id)
                     }) },

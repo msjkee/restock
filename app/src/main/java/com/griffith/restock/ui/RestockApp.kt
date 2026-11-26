@@ -27,6 +27,10 @@ private enum class Screen(val title: Int, val icon: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RestockApp(
+    shakeCount: Int = 0,
+    shakeEnabled: Boolean = false,
+    hasAccelerometer: Boolean = true,
+    onShakeEnabled: (Boolean) -> Unit = {},
     onOpenProduct: ((Long?) -> Unit)? = null,
     onShare: () -> Unit = {},
     products: List<SampleProduct> = sampleProducts,
@@ -41,6 +45,9 @@ fun RestockApp(
 ) {
     var currentScreen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var showProductForm by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(shakeCount) {
+        if (shakeCount > 0) { currentScreen = Screen.SHOPPING; showProductForm = false }
+    }
     // A null ID means the form is for a new product.
     var selectedProductId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -143,7 +150,7 @@ fun RestockApp(
                                     showProductForm = true
                                 }
                             }
-                            Screen.SETTINGS -> SettingsScreen(padding)
+                            Screen.SETTINGS -> SettingsScreen(padding, shakeEnabled, hasAccelerometer, onShakeEnabled)
                         }
                     }
                 }
