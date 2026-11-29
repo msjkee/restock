@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -26,7 +28,7 @@ fun SettingsScreen(padding: PaddingValues, shakeEnabled: Boolean = false, hasAcc
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Shake to open shopping list", Modifier.weight(1f))
-                    Switch(checked = shakeEnabled && hasAccelerometer, enabled = hasAccelerometer,
+                    Switch(modifier = Modifier.semantics { contentDescription = "Shake to open shopping list" }, checked = shakeEnabled && hasAccelerometer, enabled = hasAccelerometer,
                         onCheckedChange = onShakeEnabled)
                 }
                 Text(if (hasAccelerometer) "Works while this screen or the Home or Shopping tab is open. You can turn it off at any time."

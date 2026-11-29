@@ -1,0 +1,73 @@
+RESTOCK — MILESTONE 2
+Текст на английском для выступления примерно на 3 минуты.
+Подсказки в квадратных скобках — что показывать; их читать не нужно.
+Видео записываешь сам. Перед записью добавь пару товаров с разными статусами.
+
+INTRODUCTION — ВСТУПЛЕНИЕ
+
+[Покажи Home.]
+
+Hello, my name is Mikhail, and this is the second milestone of my Android project, Restock.
+
+Restock helps people keep track of food and household supplies. The idea is simple: see what you already have at home and what you need to buy.
+
+In the first milestone, the app only had sample data and a basic interface. For this milestone, the main goal was to make those screens work with saved data.
+
+MAIN PART — ОСНОВНАЯ ЧАСТЬ
+
+[Добавь товар: имя, категория Fridge, статус Running low. Нажми Save.]
+
+The app now uses a Room database to store products on the device.
+I can enter a product name, choose a category and select a stock status.
+The categories are Fridge, Pantry and Household.
+The Save button is disabled if the name is empty.
+
+After saving, the product appears on Home and the stock totals update.
+I can filter the list by category. The products also remain after restarting the app.
+
+[Открой товар, поменяй статус на Out of stock и сохрани.]
+
+Tapping a product opens its details in a separate activity using an explicit Intent.
+Here I can change its name, category or status.
+There is also a Delete button. It asks for confirmation before removing the product.
+
+[Открой Shopping. Добавь ручную позицию Bread.]
+
+The Shopping screen shows products that are running low or out of stock.
+I can also add a manual item, like bread, without creating an inventory product.
+
+[Нажми Share, покажи системное меню и вернись назад.]
+
+The Share button opens the Android share menu.
+It uses an implicit Intent to share the shopping list as plain text.
+The list includes both inventory products and manual items.
+
+[Нажми Mark as restocked у товара, затем Bought у ручной позиции.]
+
+After shopping, I can mark a product as restocked.
+Its status changes to In stock, so it disappears from the shopping list but stays in the inventory.
+For manual items, the Bought button removes the item from the shopping list.
+
+[Открой Settings и включи Shake to open shopping list.]
+
+The app also uses a sensor: the accelerometer.
+When this setting is enabled, shaking the phone opens the Shopping tab.
+The setting is saved, and the app stops listening to the sensor when the main activity is not in the foreground.
+If the device does not have an accelerometer, the user can still open Shopping using the navigation bar.
+
+[Покажи встряхивание на телефоне или имитацию ускорения в эмуляторе.
+Если показываешь эмулятор, скажи следующую фразу.]
+
+Here I am using simulated accelerometer input on the emulator to show the shortcut.
+
+CONCLUSION — ЗАКЛЮЧЕНИЕ
+
+[Вернись на Home.]
+
+This milestone adds local storage, product editing and deletion, shopping actions, sharing and the sensor shortcut.
+The project builds successfully, and automated tests cover database operations and shake detection.
+
+Expiry reminders are still planned for a later version.
+The next steps are to check the shake sensitivity on a physical phone and test more screen sizes.
+
+Thank you for watching.

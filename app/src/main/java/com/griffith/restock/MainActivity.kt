@@ -15,7 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import com.griffith.restock.data.Product
 import com.griffith.restock.data.RestockViewModel
 import com.griffith.restock.ui.*
 import com.griffith.restock.ui.theme.RestockTheme
@@ -91,9 +90,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     onRestock = model::restock,
                     onAddItem = model::addShoppingItem,
                     onRemoveItem = model::removeShoppingItem,
-                    busy = busy, error = error,
-                    onSave = { product, done -> model.save(Product(product.id, product.name, product.category.name, product.status.name), done) },
-                    onDelete = { id, done -> model.delete(id, done) }
+                    busy = busy, error = error
                 )
             }
         }
