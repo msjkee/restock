@@ -9,7 +9,8 @@ data class Product(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val category: String,
-    val status: String
+    val status: String,
+    val expiryDate: String? = null
 )
 
 @Entity(tableName = "shopping_items")
@@ -48,11 +49,17 @@ interface RestockDao {
     suspend fun removeShoppingItem(id: Long)
 }
 
-@Database(entities = [Product::class, ShoppingItem::class], version = 1)
+@Database(entities = [Product::class, ShoppingItem::class], version = 2)
 abstract class RestockDatabase : RoomDatabase() {
     abstract fun dao(): RestockDao
 
     companion object {
+        val migration1To2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE products ADD COLUMN expiryDate TEXT")
+            }
+        }
+
         @Volatile private var instance: RestockDatabase? = null
 
         fun get(context: Context): RestockDatabase {
@@ -61,7 +68,7 @@ abstract class RestockDatabase : RoomDatabase() {
                     context.applicationContext,
                     RestockDatabase::class.java,
                     "restock.db"
-                ).build().also { instance = it }
+                ).addMigrations(migration1To2).build().also { instance = it }
             }
         }
     }
