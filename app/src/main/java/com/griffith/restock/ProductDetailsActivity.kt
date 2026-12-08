@@ -42,9 +42,9 @@ class ProductDetailsActivity : ComponentActivity() {
                         !loaded -> Box(Modifier.padding(padding)) { CircularProgressIndicator() }
                         id != 0L && product == null -> Text("Product no longer exists.", Modifier.padding(padding))
                         else -> ProductDetailsScreen(
-                            product = product?.let { SampleProduct(it.id, it.name, ProductCategory.valueOf(it.category), StockStatus.valueOf(it.status)) },
+                            product = product?.let { SampleProduct(it.id, it.name, ProductCategory.valueOf(it.category), StockStatus.valueOf(it.status), it.expiryDate) },
                             padding = padding, busy = busy, error = error,
-                            onSave = { model.save(Product(it.id, it.name, it.category.name, it.status.name)) { finish() } },
+                            onSave = { model.save(Product(it.id, it.name, it.category.name, it.status.name, it.expiryDate)) { finish() } },
                             onDelete = { model.delete(it) { finish() } }
                         )
                     }

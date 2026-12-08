@@ -19,10 +19,11 @@ data class SampleProduct(
     val id: Long,
     val name: String,
     val category: ProductCategory,
-    val status: StockStatus
+    val status: StockStatus,
+    val expiryDate: String? = null
 )
 
-// UI fixtures for the first milestone. No database or stock mutations yet.
+// Example inventory used by Compose previews.
 val sampleProducts = listOf(
     SampleProduct(1, "Oat milk", ProductCategory.FRIDGE, StockStatus.RUNNING_LOW),
     SampleProduct(2, "Greek yogurt", ProductCategory.FRIDGE, StockStatus.IN_STOCK),

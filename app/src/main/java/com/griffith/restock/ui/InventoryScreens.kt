@@ -17,6 +17,15 @@ import com.griffith.restock.R
 @Composable
 fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = sampleProducts, onProductClick: (SampleProduct) -> Unit) {
     var selectedCategory by rememberSaveable { mutableStateOf<ProductCategory?>(null) }
+    val cutoff by produceState(com.griffith.restock.data.calendarDate(2)) {
+        while (true) {
+            value = com.griffith.restock.data.calendarDate(2)
+            kotlinx.coroutines.delay(60_000)
+        }
+    }
+    val useSoon = products.filter {
+        it.status != StockStatus.OUT_OF_STOCK && it.expiryDate != null && it.expiryDate <= cutoff
+    }.sortedBy { it.expiryDate }
     val visibleCategories = if (selectedCategory == null) {
         ProductCategory.entries.toList()
     } else {
@@ -32,6 +41,15 @@ fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = samplePro
         }
         item { Spacer(Modifier.height(8.dp)) }
         item { InventorySummary(products) }
+        if (useSoon.isNotEmpty()) {
+            item {
+                Text("Use soon", style = MaterialTheme.typography.titleLarge)
+                Text("Past dates and the next two days", style = MaterialTheme.typography.bodySmall)
+            }
+            items(useSoon, key = { "expiry-" + it.id }) { product ->
+                ProductCard(product) { onProductClick(product) }
+            }
+        }
         if (products.isEmpty()) item { Text("No products yet. Tap Add product to get started.") }
         item {
             Column(Modifier.padding(top = 16.dp, bottom = 4.dp)) {

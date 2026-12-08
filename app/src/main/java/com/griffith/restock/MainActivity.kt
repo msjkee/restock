@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         }
                         startActivity(Intent.createChooser(send, "Share shopping list"))
                     },
-                    products = products.map { SampleProduct(it.id, it.name, ProductCategory.valueOf(it.category), StockStatus.valueOf(it.status)) },
+                    products = products.map { SampleProduct(it.id, it.name, ProductCategory.valueOf(it.category), StockStatus.valueOf(it.status), it.expiryDate) },
                     manualItems = manualItems,
                     onRestock = model::restock,
                     onAddItem = model::addShoppingItem,

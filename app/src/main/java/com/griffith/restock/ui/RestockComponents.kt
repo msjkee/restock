@@ -69,6 +69,7 @@ fun ProductCard(product: SampleProduct, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(product.name, style = MaterialTheme.typography.titleMedium)
                 StatusBadge(product.status)
+                product.expiryDate?.let { Text("Expiry · $it", style = MaterialTheme.typography.bodySmall) }
             }
             Icon(painterResource(R.drawable.ic_next), contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
