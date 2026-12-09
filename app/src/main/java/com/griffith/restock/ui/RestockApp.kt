@@ -32,6 +32,8 @@ fun RestockApp(
     manualItems: List<ShoppingItem> = emptyList(),
     busy: Boolean = false,
     error: String? = null,
+    reminders: Boolean = false,
+    onReminders: (Boolean) -> Unit = {},
     shakeCount: Int = 0,
     shakeEnabled: Boolean = false,
     hasAccelerometer: Boolean = true,
@@ -107,7 +109,7 @@ fun RestockApp(
                             onRestock = onRestock, onAddItem = onAddItem, onRemoveItem = onRemoveItem,
                             onProductClick = { onOpenProduct(it.id) }
                         )
-                        Screen.SETTINGS -> SettingsScreen(padding, shakeEnabled, hasAccelerometer, onShakeEnabled)
+                        Screen.SETTINGS -> SettingsScreen(padding, shakeEnabled, hasAccelerometer, onShakeEnabled, reminders, onReminders)
                     }
                 }
             }

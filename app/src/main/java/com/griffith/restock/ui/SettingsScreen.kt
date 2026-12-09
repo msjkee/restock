@@ -15,7 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.griffith.restock.R
 
 @Composable
-fun SettingsScreen(padding: PaddingValues, shakeEnabled: Boolean = false, hasAccelerometer: Boolean = true, onShakeEnabled: (Boolean) -> Unit = {}) {
+fun SettingsScreen(padding: PaddingValues, shakeEnabled: Boolean = false, hasAccelerometer: Boolean = true, onShakeEnabled: (Boolean) -> Unit = {},
+    reminders: Boolean = false, onReminders: (Boolean) -> Unit = {}) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
         contentPadding = pagePadding(padding),
@@ -36,11 +37,14 @@ fun SettingsScreen(padding: PaddingValues, shakeEnabled: Boolean = false, hasAcc
             }
         }
         item {
-            PlannedSetting(
-                section = stringResource(R.string.reminders),
-                title = stringResource(R.string.expiry_title),
-                description = stringResource(R.string.expiry_description)
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Expiry reminders", Modifier.weight(1f))
+                    Switch(checked = reminders, onCheckedChange = onReminders,
+                        modifier = Modifier.semantics { contentDescription = "Expiry reminders" })
+                }
+                Text("Receive a local notification for products expiring today or in the next two days.")
+            }
         }
         item {
             Surface(
@@ -58,31 +62,8 @@ fun SettingsScreen(padding: PaddingValues, shakeEnabled: Boolean = false, hasAcc
             }
         }
         item {
-            Text("Products and shopping items are saved on this device. Expiry reminders are planned for a later version.", style = MaterialTheme.typography.bodySmall,
+            Text("Products and shopping items are saved on this device.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun PlannedSetting(section: String, title: String, description: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(section, style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shape = RoundedCornerShape(20.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.coming_soon), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary)
-                }
-                Text(description, style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
         }
     }
 }

@@ -27,8 +27,32 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var shakeCount by mutableIntStateOf(0)
     private var resumed = false
 
+    private var reminders by mutableStateOf(false)
+    private val askForNotifications = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) setReminders(true)
+        else android.widget.Toast.makeText(this, "Allow notifications in Android settings to receive reminders.", android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    private fun setReminders(enable: Boolean) {
+        ExpiryReminders.configure(this, enable)
+        reminders = ExpiryReminders.enabled(this) && ExpiryReminders.allowed(this)
+    }
+
+    private fun toggleReminders(enable: Boolean) {
+        if (enable && android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            askForNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else if (enable && !ExpiryReminders.allowed(this)) {
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", packageName, null)))
+        } else setReminders(enable)
+    }
+
     override fun onResume() {
         super.onResume()
+        reminders = ExpiryReminders.enabled(this) && ExpiryReminders.allowed(this)
         resumed = true
         updateSensor()
     }
@@ -67,6 +91,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             val error by model.error.collectAsStateWithLifecycle()
             RestockTheme {
                 RestockApp(
+                    reminders = reminders, onReminders = ::toggleReminders,
                     shakeCount = shakeCount, shakeEnabled = shakeEnabled,
                     hasAccelerometer = accelerometer != null,
                     onShakeEnabled = {

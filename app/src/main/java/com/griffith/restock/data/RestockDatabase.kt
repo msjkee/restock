@@ -39,6 +39,9 @@ interface RestockDao {
     @Query("UPDATE products SET status = :status WHERE id = :id")
     suspend fun setStatus(id: Long, status: String)
 
+    @Query("SELECT name FROM products WHERE status != 'OUT_OF_STOCK' AND expiryDate BETWEEN :today AND :cutoff ORDER BY expiryDate, name")
+    suspend fun expiringNames(today: String, cutoff: String): List<String>
+
     @Query("SELECT * FROM shopping_items ORDER BY id")
     fun shoppingItems(): Flow<List<ShoppingItem>>
 
