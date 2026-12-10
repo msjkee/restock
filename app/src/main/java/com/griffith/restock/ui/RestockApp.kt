@@ -40,6 +40,7 @@ fun RestockApp(
     onShakeEnabled: (Boolean) -> Unit = {},
     onOpenProduct: (Long?) -> Unit = {},
     onShare: () -> Unit = {},
+    onStatusChange: (Long, StockStatus) -> Unit = { _, _ -> },
     onRestock: (Long) -> Unit = {},
     onAddItem: (String, () -> Unit) -> Unit = { _, _ -> },
     onRemoveItem: (Long) -> Unit = {}
@@ -102,7 +103,7 @@ fun RestockApp(
             Box(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
                 screenState.SaveableStateProvider(currentScreen.name) {
                     when (currentScreen) {
-                        Screen.HOME -> HomeScreen(padding, products) { onOpenProduct(it.id) }
+                        Screen.HOME -> HomeScreen(padding, products, busy, onStatusChange) { onOpenProduct(it.id) }
                         Screen.SHOPPING -> ShoppingScreen(
                             padding = padding, products = products, manualItems = manualItems,
                             busy = busy, error = error,

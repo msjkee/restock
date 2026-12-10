@@ -15,7 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.griffith.restock.R
 
 @Composable
-fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = sampleProducts, onProductClick: (SampleProduct) -> Unit) {
+fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = sampleProducts,
+    busy: Boolean = false, onStatusChange: (Long, StockStatus) -> Unit = { _, _ -> }, onProductClick: (SampleProduct) -> Unit) {
     var selectedCategory by rememberSaveable { mutableStateOf<ProductCategory?>(null) }
     val cutoff by produceState(com.griffith.restock.data.calendarDate(2)) {
         while (true) {
@@ -78,6 +79,8 @@ fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = samplePro
         }
         for (category in visibleCategories) {
             val categoryProducts = products.filter { it.category == category }
+            if (categoryProducts.isEmpty() && selectedCategory == null) continue
+            if (categoryProducts.isEmpty()) item { Text("No products in this category.") }
             item(key = category.name) {
                 Text(
                     stringResource(category.label),
@@ -87,7 +90,7 @@ fun HomeScreen(padding: PaddingValues, products: List<SampleProduct> = samplePro
                 )
             }
             items(categoryProducts, key = { it.id }) { product ->
-                ProductCard(product) { onProductClick(product) }
+                ProductCard(product, busy, onStatusChange) { onProductClick(product) }
             }
         }
     }

@@ -31,11 +31,11 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private val askForNotifications = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) setReminders(true)
+        if (granted) applyReminderSetting(true)
         else android.widget.Toast.makeText(this, "Allow notifications in Android settings to receive reminders.", android.widget.Toast.LENGTH_LONG).show()
     }
 
-    private fun setReminders(enable: Boolean) {
+    private fun applyReminderSetting(enable: Boolean) {
         ExpiryReminders.configure(this, enable)
         reminders = ExpiryReminders.enabled(this) && ExpiryReminders.allowed(this)
     }
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         } else if (enable && !ExpiryReminders.allowed(this)) {
             startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 android.net.Uri.fromParts("package", packageName, null)))
-        } else setReminders(enable)
+        } else applyReminderSetting(enable)
     }
 
     override fun onResume() {
@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     },
                     products = products.map { SampleProduct(it.id, it.name, ProductCategory.valueOf(it.category), StockStatus.valueOf(it.status), it.expiryDate) },
                     manualItems = manualItems,
+                    onStatusChange = { id, status -> model.changeStatus(id, status.name) },
                     onRestock = model::restock,
                     onAddItem = model::addShoppingItem,
                     onRemoveItem = model::removeShoppingItem,

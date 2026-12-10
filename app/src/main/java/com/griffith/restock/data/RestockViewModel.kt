@@ -30,7 +30,9 @@ class RestockViewModel(application: Application) : AndroidViewModel(application)
         onDeleted()
     }
 
-    fun restock(id: Long) = runAction { dao.setStatus(id, "IN_STOCK") }
+    fun changeStatus(id: Long, status: String) = runAction { dao.setStatus(id, status) }
+
+    fun restock(id: Long) = changeStatus(id, "IN_STOCK")
 
     fun addShoppingItem(name: String, onAdded: () -> Unit) {
         if (name.isBlank()) return

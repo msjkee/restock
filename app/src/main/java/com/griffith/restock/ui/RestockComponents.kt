@@ -4,7 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -46,7 +46,8 @@ fun StatusBadge(status: StockStatus) {
 }
 
 @Composable
-fun ProductCard(product: SampleProduct, onClick: () -> Unit) {
+fun ProductCard(product: SampleProduct, busy: Boolean = false,
+    onStatusChange: ((Long, StockStatus) -> Unit)? = null, onClick: () -> Unit) {
     OutlinedCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -68,7 +69,22 @@ fun ProductCard(product: SampleProduct, onClick: () -> Unit) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(product.name, style = MaterialTheme.typography.titleMedium)
-                StatusBadge(product.status)
+                if (onStatusChange == null) StatusBadge(product.status)
+                else Box {
+                    var expanded by remember { mutableStateOf(false) }
+                    TextButton(onClick = { expanded = true }, enabled = !busy) {
+                        StatusBadge(product.status)
+                        Text(" ▾")
+                    }
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        StockStatus.entries.forEach { status ->
+                            DropdownMenuItem(text = { Text(stringResource(status.label)) }, onClick = {
+                                expanded = false
+                                onStatusChange(product.id, status)
+                            })
+                        }
+                    }
+                }
                 product.expiryDate?.let { Text("Expiry · $it", style = MaterialTheme.typography.bodySmall) }
             }
             Icon(painterResource(R.drawable.ic_next), contentDescription = null,
