@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         sensors.unregisterListener(this)
         detector = ShakeDetector()
         if (resumed && shakeEnabled) accelerometer?.let {
-            sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+            sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
         }
     }
 
